@@ -1,0 +1,1269 @@
+# NEON SYMPHONY 60 - 全60チャプター・1時間ノンストップピアノロール
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEON SYMPHONY 60 - 全60チャプター・1時間ノンストップピアノロール</title>
+  <style>
+    :root {
+      --bg-deep: #05060a;
+      --bg-panel: rgba(14, 17, 26, 0.88);
+      --border-glow: rgba(56, 189, 248, 0.25);
+      --text-main: #f8fafc;
+      --text-dim: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* --- スタートオーバーレイ（初回起動時の没入感演出） --- */
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #0f172a 0%, #030407 100%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      padding: 2rem;
+      text-align: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #startOverlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #f472b6, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 40px rgba(56, 189, 248, 0.35);
+    }
+
+    .hero-sub {
+      color: #94a3b8;
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      max-width: 580px;
+      line-height: 1.6;
+    }
+
+    #bigStartBtn {
+      background: linear-gradient(135deg, #0284c7, #6366f1, #ec4899);
+      color: #fff;
+      border: none;
+      padding: 1.1rem 3rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border-radius: 9999px;
+      cursor: pointer;
+      letter-spacing: 2px;
+      box-shadow: 0 0 35px rgba(99, 102, 241, 0.6), inset 0 0 12px rgba(255, 255, 255, 0.4);
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s;
+    }
+
+    #bigStartBtn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 50px rgba(236, 72, 153, 0.85), inset 0 0 16px rgba(255, 255, 255, 0.6);
+    }
+
+    #bigStartBtn:active {
+      transform: scale(0.97);
+    }
+
+    /* --- 上部ミニマルHUDバー --- */
+    header {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.6rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      z-index: 20;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      font-weight: 900;
+      font-size: 0.98rem;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #38bdf8, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .ctrl-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: #fff;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 0.4rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+    }
+
+    .ctrl-btn.active {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border-color: #fb7185;
+      box-shadow: 0 0 15px rgba(244, 63, 94, 0.5);
+    }
+
+    .hud-telemetry {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      font-family: "Courier New", Courier, monospace;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 0.32rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tele-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tele-label {
+      font-size: 0.58rem;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+
+    .tele-val {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .tele-val.chapter {
+      color: #fbbf24;
+    }
+
+    /* --- 1時間（全60チャプター / 1分ごと変化）シークバー --- */
+    .timeline-wrapper {
+      background: #080a10;
+      padding: 0.38rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .timeline-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+
+    .timeline-track {
+      position: relative;
+      width: 100%;
+      height: 24px;
+      background: #0f131d;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .chapter-pill {
+      height: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.56rem;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.85);
+      border-right: 1px solid rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      transition: filter 0.15s, transform 0.15s;
+    }
+
+    .chapter-pill:hover {
+      filter: brightness(1.4);
+    }
+
+    .chapter-pill.current {
+      box-shadow: inset 0 0 0 1.5px #fff;
+      filter: brightness(1.45);
+    }
+
+    .playhead-needle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #fff;
+      box-shadow: 0 0 12px #fff, 0 0 20px #38bdf8;
+      left: 0%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* --- メイン：フルスクリーン・ネオンピアノロールキャンバス --- */
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at bottom, #0f172a 0%, #040508 100%);
+    }
+
+    canvas#pianoRollCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* チャプター切り替わり時のシネマティック・バナー通知 */
+    #chapterBanner {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.25);
+      padding: 0.4rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #f8fafc;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s ease;
+      z-index: 18;
+      white-space: nowrap;
+    }
+
+    #chapterBanner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 下部楽器インジケーター（今どの楽器が鳴っているか光って表示） */
+    .instrument-hud {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+      background: rgba(9, 12, 20, 0.82);
+      backdrop-filter: blur(10px);
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 15;
+      max-width: 96vw;
+    }
+
+    .inst-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.32rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #64748b;
+      border: 1px solid transparent;
+      transition: all 0.12s ease;
+    }
+
+    .inst-pill.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--pill-color);
+      box-shadow: 0 0 12px var(--pill-color);
+    }
+
+    .inst-pill.hit {
+      transform: scale(1.1);
+      filter: brightness(1.4);
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 0.45rem 0.75rem; }
+      .hud-telemetry { gap: 0.6rem; padding: 0.28rem 0.6rem; }
+      .tele-val { font-size: 0.78rem; }
+      .chapter-pill { font-size: 0; }
+      .instrument-hud { bottom: 8px; padding: 0.32rem 0.55rem; gap: 0.28rem; }
+      .inst-pill { font-size: 0.64rem; padding: 0.16rem 0.42rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 初回スタート画面 -->
+  <div id="startOverlay">
+    <div class="hero-title">NEON SYMPHONY 60</div>
+    <p class="hero-sub">
+      8種類の楽器が織りなす<strong>全60チャプター・1時間（1,800小節）</strong>のノンストップ音楽。<br>
+      1分ごとにコード進行・メロディ・リズム・編成が次々と進化し、飽きることなく流れ続けます。
+    </p>
+    <button id="bigStartBtn">▶ START 60 CHAPTERS</button>
+  </div>
+
+  <!-- 上部ミニマルHUD -->
+  <header>
+    <div class="hud-left">
+      <span class="brand-badge">⚡ NEON SYMPHONY 60</span>
+      <button id="playPauseBtn" class="ctrl-btn">▶ スタート</button>
+      <button id="nextChapterBtn" class="ctrl-btn" title="次のチャプター（1分先）へスキップ">⏭ 次のチャプター</button>
+      <button id="randomChapterBtn" class="ctrl-btn" title="60チャプターの中からランダムな展開へワープ">🎲 ランダム展開ワープ</button>
+    </div>
+
+    <div class="hud-telemetry">
+      <div class="tele-box">
+        <span class="tele-label">TIME (60 MIN)</span>
+        <span class="tele-val" id="timeText">00:00 / 60:00</span>
+      </div>
+      <div class="tele-box">
+        <span class="tele-label">BAR</span>
+        <span class="tele-val" id="barText">0001 / 1800</span>
+      </div>
+      <div class="tele-box">
+        <span class="tele-label">CHAPTER (60 TOTAL)</span>
+        <span class="tele-val chapter" id="chapterText">CH.01 / 60</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1時間・全60チャプタータイムライン -->
+  <div class="timeline-wrapper">
+    <div class="timeline-meta">
+      <span id="chapterDetailLabel">CH.01 — Awakening (王道エモ / 静かなピアノと弦の夜明け)</span>
+      <span>全60チャプター（1分＝30小節ごとに展開変化・クリックで任意ジャンプ）</span>
+    </div>
+    <div class="timeline-track" id="timelineTrack">
+      <div class="playhead-needle" id="playheadNeedle"></div>
+    </div>
+  </div>
+
+  <!-- メイン：リアルタイム・ピアノロールステージ -->
+  <div class="canvas-stage" id="canvasStage">
+    <div id="chapterBanner">CH.01 — Awakening</div>
+    <canvas id="pianoRollCanvas"></canvas>
+    <div class="instrument-hud" id="instrumentHud"></div>
+  </div>
+
+  <script>
+    /**
+     * NEON SYMPHONY 60 (60-Chapter Edition)
+     * ・BPM 120 × 1,800小節 ＝ ちょうど60分（1時間）
+     * ・全60チャプター（1チャプター ＝ 30小節 ＝ ちょうど1分間）ごとに曲調・編成・メロディ・リズムが変化
+     * ・8種類の楽器とリアルタイム・ネオンピアノロールビジュアライザー
+     */
+
+    const BPM = 120;
+    const TOTAL_BARS = 1800; // 1800小節 × 2秒 = 3600秒（60分）
+    const BARS_PER_CHAPTER = 30; // 30小節 × 2秒 = 60秒（1分ごとに新チャプター！）
+    const TOTAL_CHAPTERS = 60;
+    const STEPS_PER_BAR = 16;
+
+    // 8種類の楽器メタデータ（ピアノロール上の色・音域レーン）
+    const INSTRUMENT_DEFS = [
+      { id: 'synth',   name: 'Lead Synth',   icon: '🎛️', color: '#f472b6', laneMin: 18, laneMax: 23 },
+      { id: 'piano',   name: 'Grand Piano',  icon: '🎹', color: '#38bdf8', laneMin: 12, laneMax: 19 },
+      { id: 'epiano',  name: 'Electric P.',  icon: '🎼', color: '#818cf8', laneMin: 10, laneMax: 17 },
+      { id: 'brass',   name: 'Brass Horn',   icon: '🎺', color: '#fbbf24', laneMin: 11, laneMax: 16 },
+      { id: 'guitar',  name: 'Clean Guitar', icon: '🎸', color: '#34d399', laneMin: 9,  laneMax: 15 },
+      { id: 'strings', name: 'Strings',      icon: '🎻', color: '#c084fc', laneMin: 7,  laneMax: 14 },
+      { id: 'bass',    name: 'Deep Bass',    icon: '🔊', color: '#60a5fa', laneMin: 3,  laneMax: 6  },
+      { id: 'drums',   name: 'Studio Drums', icon: '🥁', color: '#fb7185', laneMin: 0,  laneMax: 2  }
+    ];
+
+    // 8種類の多彩なコード進行＆スケール（60チャプターの中で次々と切り替わる）
+    const PROGRESSIONS = {
+      royal: {
+        label: '王道エモ進行',
+        chords: [
+          { root: 87.31,  chord: [261.63, 329.63, 392.00], scale: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50] },
+          { root: 98.00,  chord: [293.66, 392.00, 493.88], scale: [587.33, 659.25, 783.99, 880.00, 987.77, 1174.66] },
+          { root: 82.41,  chord: [246.94, 329.63, 392.00], scale: [493.88, 587.33, 659.25, 783.99, 987.77, 1174.66] },
+          { root: 110.00, chord: [261.63, 329.63, 440.00], scale: [523.25, 659.25, 783.99, 880.00, 1046.50, 1174.66] }
+        ]
+      },
+      canon: {
+        label: '感動カノン進行',
+        chords: [
+          { root: 130.81, chord: [261.63, 329.63, 392.00], scale: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50] },
+          { root: 98.00,  chord: [246.94, 293.66, 392.00], scale: [493.88, 587.33, 659.25, 783.99, 880.00, 987.77] },
+          { root: 110.00, chord: [261.63, 329.63, 440.00], scale: [523.25, 659.25, 783.99, 880.00, 1046.50, 1174.66] },
+          { root: 82.41,  chord: [246.94, 329.63, 392.00], scale: [493.88, 587.33, 659.25, 783.99, 987.77, 1174.66] }
+        ]
+      },
+      lofi: {
+        label: '深夜チル・ジャズ',
+        chords: [
+          { root: 73.42,  chord: [261.63, 349.23, 440.00], scale: [440.00, 523.25, 587.33, 659.25, 783.99, 880.00] },
+          { root: 98.00,  chord: [246.94, 349.23, 392.00], scale: [493.88, 587.33, 659.25, 783.99, 880.00, 987.77] },
+          { root: 130.81, chord: [246.94, 329.63, 392.00], scale: [493.88, 523.25, 659.25, 783.99, 987.77, 1046.50] },
+          { root: 110.00, chord: [277.18, 329.63, 440.00], scale: [440.00, 554.37, 659.25, 783.99, 880.00, 1108.73] }
+        ]
+      },
+      cyber: {
+        label: 'サイバー・EDM',
+        chords: [
+          { root: 110.00, chord: [261.63, 329.63, 440.00], scale: [523.25, 659.25, 783.99, 880.00, 1046.50, 1174.66] },
+          { root: 87.31,  chord: [261.63, 349.23, 440.00], scale: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50] },
+          { root: 130.81, chord: [261.63, 329.63, 392.00], scale: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50] },
+          { root: 98.00,  chord: [246.94, 293.66, 392.00], scale: [493.88, 587.33, 659.25, 783.99, 880.00, 987.77] }
+        ]
+      },
+      komuro: {
+        label: '小室系疾走進行',
+        chords: [
+          { root: 110.00, chord: [261.63, 329.63, 440.00], scale: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50] },
+          { root: 87.31,  chord: [261.63, 349.23, 440.00], scale: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50] },
+          { root: 98.00,  chord: [246.94, 293.66, 392.00], scale: [493.88, 587.33, 659.25, 783.99, 880.00, 987.77] },
+          { root: 130.81, chord: [261.63, 329.63, 392.00], scale: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50] }
+        ]
+      },
+      marusa: {
+        label: '都会派オシャレ進行',
+        chords: [
+          { root: 87.31,  chord: [261.63, 329.63, 440.00], scale: [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50] },
+          { root: 82.41,  chord: [246.94, 311.13, 392.00], scale: [493.88, 587.33, 622.25, 783.99, 987.77, 1174.66] },
+          { root: 110.00, chord: [261.63, 329.63, 392.00], scale: [523.25, 659.25, 783.99, 880.00, 1046.50, 1174.66] },
+          { root: 73.42,  chord: [261.63, 349.23, 440.00], scale: [440.00, 523.25, 587.33, 659.25, 783.99, 880.00] }
+        ]
+      }
+    };
+
+    // 全60チャプター（1分＝30小節ごと）を自動設計：異なる楽器編成・リズムスタイル・メロディ・雰囲気
+    const CHAPTER_SCENES = [
+      { title: 'Awakening (夜明けの序章)',     color: '#38bdf8', prog: 'royal',  drumStyle: 'none',   melodyMode: 'arp',    pitchShift: 1.0, active: ['piano', 'strings'] },
+      { title: 'First Pulse (鼓動の芽生え)',   color: '#0ea5e9', prog: 'royal',  drumStyle: 'four',   melodyMode: 'arp',    pitchShift: 1.0, active: ['piano', 'bass', 'drums'] },
+      { title: 'Neon Breeze (ネオンの風)',     color: '#10b981', prog: 'canon',  drumStyle: 'groove', melodyMode: 'wave',   pitchShift: 1.0, active: ['epiano', 'guitar', 'bass', 'drums'] },
+      { title: 'Starlight Drive (星屑ドライブ)', color: '#3b82f6', prog: 'komuro', drumStyle: 'four',   melodyMode: 'lead',   pitchShift: 1.0, active: ['piano', 'synth', 'bass', 'drums'] },
+      { title: 'Golden Brass (黄金のファンファーレ)', color: '#f59e0b', prog: 'canon',  drumStyle: 'break',  melodyMode: 'anthem', pitchShift: 1.0, active: ['piano', 'brass', 'guitar', 'bass', 'drums'] },
+      { title: 'Midnight Cafe (深夜のチル)',   color: '#6366f1', prog: 'lofi',   drumStyle: 'lofi',   melodyMode: 'chill',  pitchShift: 1.0, active: ['epiano', 'guitar', 'bass', 'drums'] },
+      { title: 'Deep Ocean (深海の静寂)',      color: '#8b5cf6', prog: 'lofi',   drumStyle: 'none',   melodyMode: 'arp',    pitchShift: 1.0, active: ['strings', 'epiano'] },
+      { title: 'Cybernetic (電脳加速)',        color: '#ec4899', prog: 'cyber',  drumStyle: 'dnb',    melodyMode: 'lead',   pitchShift: 1.0, active: ['synth', 'bass', 'drums'] },
+      { title: 'Tokyo Night (都会の煌めき)',   color: '#14b8a6', prog: 'marusa', drumStyle: 'groove', melodyMode: 'chill',  pitchShift: 1.0, active: ['epiano', 'brass', 'guitar', 'bass', 'drums'] },
+      { title: 'Sky High (大空のクライマックス)', color: '#f43f5e', prog: 'royal',  drumStyle: 'four',   melodyMode: 'anthem', pitchShift: 1.0, active: ['piano', 'epiano', 'strings', 'brass', 'guitar', 'synth', 'bass', 'drums'] },
+      { title: 'Crystal Rain (水晶の雨)',      color: '#06b6d4', prog: 'canon',  drumStyle: 'lofi',   melodyMode: 'arp',    pitchShift: 1.0, active: ['piano', 'strings', 'drums'] },
+      { title: 'Electric Funk (光速ファンク)', color: '#eab308', prog: 'marusa', drumStyle: 'groove', melodyMode: 'wave',   pitchShift: 1.0, active: ['epiano', 'guitar', 'brass', 'bass', 'drums'] }
+    ];
+
+    // 60チャプター分のマスターテーブル生成（12種のシーンベースに60通りすべて異なるバリエーションを割り当て）
+    const CHAPTERS = Array.from({ length: TOTAL_CHAPTERS }, (_, idx) => {
+      const base = CHAPTER_SCENES[idx % CHAPTER_SCENES.length];
+      const cycle = Math.floor(idx / CHAPTER_SCENES.length); // 0 ~ 4 (12分ごとの大周回)
+      const progKeys = Object.keys(PROGRESSIONS);
+      // 周回ごとにコード進行や楽器の組み合わせ・音域を変化させ、60チャプター全て別アレンジにする
+      const shiftedProg = progKeys[(progKeys.indexOf(base.prog) + cycle) % progKeys.length];
+      const extraInsts = ['piano', 'epiano', 'strings', 'brass', 'guitar', 'synth'];
+      const rotatedActive = [...base.active];
+      if (cycle > 0 && !rotatedActive.includes(extraInsts[(idx + cycle) % extraInsts.length])) {
+        rotatedActive.push(extraInsts[(idx + cycle) % extraInsts.length]);
+      }
+
+      const stageSuffix = ['I', 'II', 'III', 'IV', 'V'][cycle] || '';
+      return {
+        id: idx,
+        numStr: `CH.${String(idx + 1).padStart(2, '0')}`,
+        title: `CH.${String(idx + 1).padStart(2, '0')} ${base.title.split(' ')[0]} ${stageSuffix}`,
+        fullDesc: `CH.${String(idx + 1).padStart(2, '0')} — ${base.title} ${stageSuffix} [${PROGRESSIONS[shiftedProg].label}]`,
+        start: idx * BARS_PER_CHAPTER,
+        end: (idx + 1) * BARS_PER_CHAPTER,
+        color: base.color,
+        prog: shiftedProg,
+        drumStyle: base.drumStyle,
+        melodyMode: base.melodyMode,
+        seed: idx * 13 + 7,
+        active: rotatedActive
+      };
+    });
+
+    // --- 60チャプター対応・決定論的プロシージャル作曲ジェネレーター ---
+    function getNotesAt(bar, step) {
+      const chapterIdx = Math.min(TOTAL_CHAPTERS - 1, Math.floor(bar / BARS_PER_CHAPTER));
+      const chapter = CHAPTERS[chapterIdx];
+      const progObj = PROGRESSIONS[chapter.prog];
+      const chordObj = progObj.chords[bar % 4];
+      const localBar = bar % BARS_PER_CHAPTER; // 0 ~ 29（1チャプター内の進行度）
+      const seed = chapter.seed;
+      const notes = [];
+
+      // チャプター内の前半(0-15小節)と後半(16-29小節)で盛り上がりを変化
+      const isSecondHalf = localBar >= 16;
+
+      // 1. Drums（チャプターごとに5種類のリズムパターンを切り替え）
+      if (chapter.active.includes('drums') && chapter.drumStyle !== 'none') {
+        const ds = chapter.drumStyle;
+        const isFill = (localBar % 8 === 7 && step >= 10 && step % 2 === 0);
+
+        if (ds === 'four') {
+          if (step % 4 === 0) notes.push({ inst: 'drums', sub: 'kick', lane: 0, durSteps: 1, color: '#fb7185' });
+          if (step === 4 || step === 12 || isFill) notes.push({ inst: 'drums', sub: 'snare', lane: 1, durSteps: 1, color: '#f43f5e' });
+          if (step % 2 === 0 || (isSecondHalf && step % 4 === 3)) notes.push({ inst: 'drums', sub: 'hat', lane: 2, durSteps: 1, color: '#fda4af' });
+        } else if (ds === 'groove') {
+          if ([0, 3, 8, 10, 14].includes(step)) notes.push({ inst: 'drums', sub: 'kick', lane: 0, durSteps: 1, color: '#fb7185' });
+          if (step === 4 || step === 12 || isFill) notes.push({ inst: 'drums', sub: 'snare', lane: 1, durSteps: 1, color: '#f43f5e' });
+          if (step % 2 === 0) notes.push({ inst: 'drums', sub: 'hat', lane: 2, durSteps: 1, color: '#fda4af' });
+        } else if (ds === 'lofi') {
+          if ([0, 7, 10].includes(step)) notes.push({ inst: 'drums', sub: 'kick', lane: 0, durSteps: 1, color: '#fb7185' });
+          if (step === 4 || step === 12) notes.push({ inst: 'drums', sub: 'snare', lane: 1, durSteps: 1, color: '#f43f5e' });
+          if (step % 4 === 2) notes.push({ inst: 'drums', sub: 'hat', lane: 2, durSteps: 1, color: '#fda4af' });
+        } else if (ds === 'dnb') {
+          if ([0, 10].includes(step)) notes.push({ inst: 'drums', sub: 'kick', lane: 0, durSteps: 1, color: '#fb7185' });
+          if ([4, 12, 15].includes(step) || isFill) notes.push({ inst: 'drums', sub: 'snare', lane: 1, durSteps: 1, color: '#f43f5e' });
+          notes.push({ inst: 'drums', sub: 'hat', lane: 2, durSteps: 1, color: '#fda4af' });
+        } else if (ds === 'break') {
+          if ([0, 6, 8, 14].includes(step)) notes.push({ inst: 'drums', sub: 'kick', lane: 0, durSteps: 1, color: '#fb7185' });
+          if (step === 4 || step === 12 || isFill) notes.push({ inst: 'drums', sub: 'snare', lane: 1, durSteps: 1, color: '#f43f5e' });
+          if (step % 2 === 1) notes.push({ inst: 'drums', sub: 'hat', lane: 2, durSteps: 1, color: '#fda4af' });
+        }
+      }
+
+      // 2. Deep Bass（チャプターのseedに応じてベースラインが変化）
+      if (chapter.active.includes('bass')) {
+        const patterns = [
+          [0, 3, 6, 8, 11, 14],
+          [0, 2, 4, 6, 8, 10, 12, 14],
+          [0, 4, 7, 8, 12, 15],
+          [0, 6, 8, 10, 12]
+        ];
+        const pat = patterns[seed % patterns.length];
+        if (pat.includes(step)) {
+          const octave = ((step + seed) % 5 === 0) ? 2.0 : 1.0;
+          notes.push({
+            inst: 'bass',
+            freq: chordObj.root * octave,
+            lane: octave > 1 ? 5 : 3,
+            durSteps: 2,
+            color: '#60a5fa'
+          });
+        }
+      }
+
+      // 3. Orchestral Strings
+      if (chapter.active.includes('strings')) {
+        if (step === 0) {
+          chordObj.chord.forEach((f, idx) => {
+            notes.push({
+              inst: 'strings',
+              freq: f,
+              lane: 8 + idx * 2,
+              durSteps: 15,
+              color: '#c084fc'
+            });
+          });
+        }
+      }
+
+      // 4. Grand Piano（チャプターごとに固有のアルペジオ＆旋律パターン）
+      if (chapter.active.includes('piano')) {
+        if (step % 2 === 0) {
+          const arpPatterns = [
+            [0, 2, 4, 2, 1, 3, 5, 3],
+            [5, 3, 2, 0, 2, 3, 4, 5],
+            [0, 1, 2, 4, 5, 4, 2, 1],
+            [2, 4, 5, 4, 3, 1, 0, 2]
+          ];
+          const seq = arpPatterns[(seed + Math.floor(localBar / 4)) % arpPatterns.length];
+          const idx = seq[(step / 2) % seq.length];
+          notes.push({
+            inst: 'piano',
+            freq: chordObj.scale[idx],
+            lane: 12 + idx,
+            durSteps: 2,
+            color: '#38bdf8'
+          });
+        }
+      }
+
+      // 5. Electric Piano
+      if (chapter.active.includes('epiano')) {
+        const chordHits = (seed % 2 === 0) ? [0, 6, 12] : [0, 4, 10, 14];
+        if (chordHits.includes(step)) {
+          chordObj.chord.forEach((f, i) => {
+            notes.push({
+              inst: 'epiano',
+              freq: f,
+              lane: 10 + i * 2,
+              durSteps: 3,
+              color: '#818cf8'
+            });
+          });
+        }
+      }
+
+      // 6. Clean Guitar
+      if (chapter.active.includes('guitar')) {
+        if (step % 4 === 2 || ((bar + seed) % 2 === 1 && step === 11)) {
+          notes.push({
+            inst: 'guitar',
+            freq: chordObj.chord[1] * 2,
+            lane: 14,
+            durSteps: 2,
+            color: '#34d399'
+          });
+        }
+      }
+
+      // 7. Brass Horn
+      if (chapter.active.includes('brass')) {
+        if ((bar % 2 === 0 && (step === 0 || step === 6)) || (bar % 2 === 1 && (step === 8 || step === 12))) {
+          notes.push({
+            inst: 'brass',
+            freq: chordObj.chord[2],
+            lane: 15,
+            durSteps: 3,
+            color: '#fbbf24'
+          });
+        }
+      }
+
+      // 8. Lead Synth（チャプターごとの固有シードから毎回違うメロディを生成）
+      if (chapter.active.includes('synth')) {
+        const melodyStepSets = [
+          [0, 3, 4, 7, 8, 10, 12, 14],
+          [0, 2, 4, 6, 8, 12, 14],
+          [0, 3, 6, 8, 11, 12, 15],
+          [2, 4, 6, 8, 10, 12, 14]
+        ];
+        const mSteps = melodyStepSets[seed % melodyStepSets.length];
+        if (mSteps.includes(step)) {
+          const phraseShift = Math.floor(localBar / 4);
+          const hash = ((bar % 4) * 5 + step * 3 + seed + phraseShift * 2) % chordObj.scale.length;
+          const octaveUp = isSecondHalf && (hash >= 4) ? 1.0 : 1.0;
+          notes.push({
+            inst: 'synth',
+            freq: chordObj.scale[hash] * octaveUp,
+            lane: 18 + hash,
+            durSteps: 2,
+            color: '#f472b6'
+          });
+        }
+      }
+
+      return notes;
+    }
+
+    // --- Web Audio API 高音質シンセエンジン ---
+    class SymphonyAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.currentBar = 0;
+        this.currentStep = 0;
+        this.nextNoteTime = 0;
+        this.timerID = null;
+        this.onTriggerVisual = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      start() {
+        this.init();
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        this.nextNoteTime = this.ctx.currentTime + 0.05;
+        this.scheduler();
+      }
+
+      stop() {
+        this.isPlaying = false;
+        if (this.timerID) {
+          clearTimeout(this.timerID);
+          this.timerID = null;
+        }
+      }
+
+      jumpToBar(bar) {
+        this.currentBar = Math.max(0, Math.min(TOTAL_BARS - 1, bar));
+        this.currentStep = 0;
+        if (this.isPlaying && this.ctx) {
+          this.nextNoteTime = this.ctx.currentTime + 0.03;
+        }
+      }
+
+      scheduler() {
+        while (this.nextNoteTime < this.ctx.currentTime + 0.12) {
+          this.processStep(this.currentBar, this.currentStep, this.nextNoteTime);
+          this.advance();
+        }
+        if (this.isPlaying) {
+          this.timerID = setTimeout(() => this.scheduler(), 25);
+        }
+      }
+
+      advance() {
+        const secPerBeat = 60.0 / BPM;
+        this.nextNoteTime += 0.25 * secPerBeat;
+        this.currentStep++;
+        if (this.currentStep >= STEPS_PER_BAR) {
+          this.currentStep = 0;
+          this.currentBar++;
+          if (this.currentBar >= TOTAL_BARS) {
+            this.currentBar = 0;
+          }
+        }
+      }
+
+      processStep(bar, step, time) {
+        const notes = getNotesAt(bar, step);
+        notes.forEach(n => this.playNoteSound(n, time));
+
+        const delay = Math.max(0, (time - this.ctx.currentTime) * 1000);
+        setTimeout(() => {
+          if (this.isPlaying && this.onTriggerVisual) {
+            this.onTriggerVisual(bar, step, notes);
+          }
+        }, delay);
+      }
+
+      playNoteSound(note, time) {
+        if (note.inst === 'drums') {
+          this.playDrum(note.sub, time);
+          return;
+        }
+
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        let dur = 0.28;
+        let vol = 0.12;
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2200, time);
+
+        switch (note.inst) {
+          case 'piano':
+            osc.type = 'triangle';
+            dur = 0.45;
+            vol = 0.15;
+            break;
+          case 'epiano':
+            osc.type = 'sine';
+            dur = 0.65;
+            vol = 0.12;
+            break;
+          case 'strings':
+            osc.type = 'sawtooth';
+            filter.frequency.setValueAtTime(950, time);
+            dur = 1.85;
+            vol = 0.045;
+            break;
+          case 'brass':
+            osc.type = 'sawtooth';
+            filter.frequency.setValueAtTime(1750, time);
+            dur = 0.35;
+            vol = 0.09;
+            break;
+          case 'guitar':
+            osc.type = 'triangle';
+            filter.frequency.setValueAtTime(1500, time);
+            dur = 0.22;
+            vol = 0.11;
+            break;
+          case 'synth':
+            osc.type = 'square';
+            filter.frequency.setValueAtTime(2100, time);
+            dur = 0.26;
+            vol = 0.065;
+            break;
+          case 'bass':
+            osc.type = 'sawtooth';
+            filter.frequency.setValueAtTime(380, time);
+            dur = 0.28;
+            vol = 0.25;
+            break;
+        }
+
+        osc.frequency.setValueAtTime(note.freq, time);
+        const attack = note.inst === 'strings' ? 0.18 : 0.015;
+        gain.gain.setValueAtTime(0.0008, time);
+        gain.gain.linearRampToValueAtTime(vol, time + attack);
+        gain.gain.exponentialRampToValueAtTime(0.0005, time + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(time);
+        osc.stop(time + dur + 0.04);
+      }
+
+      playDrum(sub, time) {
+        if (sub === 'kick') {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(150, time);
+          osc.frequency.exponentialRampToValueAtTime(32, time + 0.32);
+          gain.gain.setValueAtTime(0.68, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.32);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(time);
+          osc.stop(time + 0.34);
+        } else if (sub === 'snare') {
+          const bufSize = Math.floor(this.ctx.sampleRate * 0.16);
+          const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buf;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.value = 950;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.32, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start(time);
+        } else if (sub === 'hat') {
+          const bufSize = Math.floor(this.ctx.sampleRate * 0.045);
+          const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buf;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.value = 6800;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.14, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start(time);
+        }
+      }
+    }
+
+    // --- リアルタイム・ネオンピアノロールビジュアライザー（HTML5 Canvas） ---
+    const canvas = document.getElementById('pianoRollCanvas');
+    const ctx2d = canvas.getContext('2d');
+    const canvasStage = document.getElementById('canvasStage');
+
+    let width = 0;
+    let height = 0;
+    const TOTAL_LANES = 24;
+    const VISIBLE_STEPS = 48;
+
+    let particles = [];
+    let activeFlashes = new Array(TOTAL_LANES).fill(0);
+    let currentGlobalStep = 0;
+
+    function resizeCanvas() {
+      const rect = canvasStage.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      width = rect.width;
+      height = rect.height;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function spawnParticles(x, y, color) {
+      for (let i = 0; i < 6; i++) {
+        particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.3) * 4.5,
+          vy: (Math.random() - 0.5) * 4.5,
+          life: 1.0,
+          color
+        });
+      }
+    }
+
+    function renderVisualizerLoop() {
+      requestAnimationFrame(renderVisualizerLoop);
+      if (width === 0 || height === 0) return;
+
+      ctx2d.clearRect(0, 0, width, height);
+
+      const leftKeyWidth = width < 600 ? 44 : 74;
+      const playheadX = leftKeyWidth + (width - leftKeyWidth) * 0.22;
+      const stepPixelWidth = (width - playheadX) / (VISIBLE_STEPS - 8);
+      const laneHeight = (height - 55) / TOTAL_LANES;
+
+      // 1. 背景グリッド線（横レーン）
+      for (let l = 0; l < TOTAL_LANES; l++) {
+        const y = height - 55 - (l + 1) * laneHeight;
+        ctx2d.fillStyle = l % 2 === 0 ? 'rgba(255,255,255,0.015)' : 'rgba(0,0,0,0.15)';
+        ctx2d.fillRect(leftKeyWidth, y, width - leftKeyWidth, laneHeight);
+
+        ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath();
+        ctx2d.moveTo(leftKeyWidth, y);
+        ctx2d.lineTo(width, y);
+        ctx2d.stroke();
+      }
+
+      const targetStep = engine.currentBar * STEPS_PER_BAR + engine.currentStep;
+      if (engine.isPlaying) {
+        if (Math.abs(targetStep - currentGlobalStep) > 16) {
+          currentGlobalStep = targetStep;
+        } else {
+          currentGlobalStep += (targetStep - currentGlobalStep) * 0.25;
+        }
+      } else {
+        currentGlobalStep = targetStep;
+      }
+
+      const startRenderStep = Math.floor(currentGlobalStep) - 10;
+      const endRenderStep = Math.floor(currentGlobalStep) + VISIBLE_STEPS;
+
+      // 2. 縦の小節・拍グリッド線
+      for (let s = startRenderStep; s <= endRenderStep; s++) {
+        if (s < 0) continue;
+        const x = playheadX + (s - currentGlobalStep) * stepPixelWidth;
+        if (x < leftKeyWidth || x > width) continue;
+
+        if (s % 16 === 0) {
+          ctx2d.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+          ctx2d.lineWidth = 1.5;
+        } else if (s % 4 === 0) {
+          ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx2d.lineWidth = 1;
+        } else {
+          continue;
+        }
+
+        ctx2d.beginPath();
+        ctx2d.moveTo(x, 0);
+        ctx2d.lineTo(x, height - 55);
+        ctx2d.stroke();
+      }
+
+      // 3. ピアノロールのノートブロック描画
+      for (let s = startRenderStep; s <= endRenderStep; s++) {
+        if (s < 0) continue;
+        const bar = Math.floor(s / STEPS_PER_BAR) % TOTAL_BARS;
+        const stepInBar = s % STEPS_PER_BAR;
+        const notes = getNotesAt(bar, stepInBar);
+
+        notes.forEach(n => {
+          const noteX = playheadX + (s - currentGlobalStep) * stepPixelWidth;
+          const noteW = Math.max(6, n.durSteps * stepPixelWidth - 2);
+          if (noteX + noteW < leftKeyWidth || noteX > width) return;
+
+          const noteY = height - 55 - (n.lane + 1) * laneHeight + 2;
+          const noteH = Math.max(4, laneHeight - 4);
+          const isHitting = (noteX <= playheadX && noteX + noteW >= playheadX);
+
+          ctx2d.save();
+          ctx2d.fillStyle = n.color;
+          if (isHitting) {
+            ctx2d.shadowColor = n.color;
+            ctx2d.shadowBlur = 16;
+            ctx2d.fillStyle = '#ffffff';
+          } else {
+            ctx2d.globalAlpha = 0.85;
+          }
+
+          ctx2d.beginPath();
+          ctx2d.roundRect(noteX, noteY, noteW, noteH, 4);
+          ctx2d.fill();
+
+          if (!isHitting) {
+            ctx2d.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx2d.lineWidth = 1;
+            ctx2d.stroke();
+          }
+          ctx2d.restore();
+        });
+      }
+
+      // 4. 左側ピアノ鍵盤＆発光インジケーター
+      ctx2d.fillStyle = '#0a0d14';
+      ctx2d.fillRect(0, 0, leftKeyWidth, height - 55);
+
+      for (let l = 0; l < TOTAL_LANES; l++) {
+        const y = height - 55 - (l + 1) * laneHeight;
+        const flash = activeFlashes[l];
+        if (flash > 0.01) {
+          ctx2d.fillStyle = `rgba(56, 189, 248, ${flash * 0.85})`;
+          ctx2d.fillRect(2, y + 1, leftKeyWidth - 4, laneHeight - 2);
+          activeFlashes[l] *= 0.88;
+        } else {
+          ctx2d.fillStyle = l % 2 === 0 ? '#1e293b' : '#0f172a';
+          ctx2d.fillRect(2, y + 1, leftKeyWidth - 4, laneHeight - 2);
+        }
+      }
+
+      // 5. 発光プレイヘッドライン
+      ctx2d.save();
+      const grad = ctx2d.createLinearGradient(playheadX - 20, 0, playheadX + 4, 0);
+      grad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0.35)');
+      ctx2d.fillStyle = grad;
+      ctx2d.fillRect(playheadX - 20, 0, 24, height - 55);
+
+      ctx2d.strokeStyle = '#ffffff';
+      ctx2d.lineWidth = 2;
+      ctx2d.shadowColor = '#38bdf8';
+      ctx2d.shadowBlur = 14;
+      ctx2d.beginPath();
+      ctx2d.moveTo(playheadX, 0);
+      ctx2d.lineTo(playheadX, height - 55);
+      ctx2d.stroke();
+      ctx2d.restore();
+
+      // 6. パーティクル描画
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.04;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx2d.save();
+        ctx2d.globalAlpha = p.life;
+        ctx2d.fillStyle = p.color;
+        ctx2d.shadowColor = p.color;
+        ctx2d.shadowBlur = 8;
+        ctx2d.beginPath();
+        ctx2d.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx2d.fill();
+        ctx2d.restore();
+      }
+    }
+
+    // --- UIセットアップ＆イベント接続 ---
+    const engine = new SymphonyAudioEngine();
+    const startOverlay = document.getElementById('startOverlay');
+    const bigStartBtn = document.getElementById('bigStartBtn');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const nextChapterBtn = document.getElementById('nextChapterBtn');
+    const randomChapterBtn = document.getElementById('randomChapterBtn');
+    const timelineTrack = document.getElementById('timelineTrack');
+    const playheadNeedle = document.getElementById('playheadNeedle');
+    const instrumentHud = document.getElementById('instrumentHud');
+    const timeText = document.getElementById('timeText');
+    const barText = document.getElementById('barText');
+    const chapterText = document.getElementById('chapterText');
+    const chapterDetailLabel = document.getElementById('chapterDetailLabel');
+    const chapterBanner = document.getElementById('chapterBanner');
+
+    let lastShownChapterId = -1;
+    let bannerTimer = null;
+
+    function showChapterBanner(text) {
+      chapterBanner.textContent = text;
+      chapterBanner.classList.add('show');
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => {
+        chapterBanner.classList.remove('show');
+      }, 3200);
+    }
+
+    // 全60チャプタータイムライン構築
+    function buildTimeline() {
+      CHAPTERS.forEach((ch, idx) => {
+        const pill = document.createElement('div');
+        pill.className = 'chapter-pill';
+        pill.id = `ch-pill-${idx}`;
+        pill.style.backgroundColor = ch.color;
+        // 5チャプターごとに番号ラベルを表示して視認性確保
+        if ((idx + 1) % 5 === 0 || idx === 0) {
+          pill.textContent = `${idx + 1}`;
+        }
+        pill.title = `${ch.fullDesc}（クリックで即ジャンプ）`;
+
+        pill.addEventListener('click', () => {
+          engine.jumpToBar(ch.start);
+          if (!engine.isPlaying) startPlayback();
+          updateHud(ch.start, 0, []);
+        });
+
+        timelineTrack.appendChild(pill);
+      });
+    }
+
+    // 下部8楽器インジケーター構築
+    function buildInstrumentHud() {
+      INSTRUMENT_DEFS.forEach(inst => {
+        const pill = document.createElement('div');
+        pill.className = 'inst-pill';
+        pill.id = `inst-pill-${inst.id}`;
+        pill.style.setProperty('--pill-color', inst.color);
+        pill.innerHTML = `<span>${inst.icon}</span><span>${inst.name}</span>`;
+        instrumentHud.appendChild(pill);
+      });
+    }
+
+    function formatMinSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateHud(bar, step, triggeredNotes) {
+      const secPerBar = (60.0 / BPM) * 4;
+      const curSec = (bar + step / 16) * secPerBar;
+      const maxSec = TOTAL_BARS * secPerBar;
+
+      timeText.textContent = `${formatMinSec(curSec)} / ${formatMinSec(maxSec)}`;
+      barText.textContent = `${String(bar + 1).padStart(4, '0')} / ${TOTAL_BARS}`;
+      playheadNeedle.style.left = `${((bar + step / 16) / TOTAL_BARS) * 100}%`;
+
+      const chIdx = Math.min(TOTAL_CHAPTERS - 1, Math.floor(bar / BARS_PER_CHAPTER));
+      const chapter = CHAPTERS[chIdx];
+      chapterText.textContent = `${chapter.numStr} / 60`;
+      chapterDetailLabel.textContent = chapter.fullDesc;
+
+      if (lastShownChapterId !== chIdx) {
+        lastShownChapterId = chIdx;
+        showChapterBanner(chapter.fullDesc);
+        document.querySelectorAll('.chapter-pill').forEach((el, i) => {
+          el.classList.toggle('current', i === chIdx);
+        });
+      }
+
+      // 楽器HUDの点灯＆ヒットアニメーション
+      const hitInsts = new Set(triggeredNotes.map(n => n.inst));
+      INSTRUMENT_DEFS.forEach(inst => {
+        const el = document.getElementById(`inst-pill-${inst.id}`);
+        if (!el) return;
+        const isActive = chapter.active.includes(inst.id);
+        const isHit = hitInsts.has(inst.id);
+        el.classList.toggle('active', isActive);
+        el.classList.toggle('hit', isHit);
+      });
+
+      // ピアノロール左鍵盤のフラッシュ＆パーティクル発生
+      const leftKeyWidth = width < 600 ? 44 : 74;
+      const playheadX = leftKeyWidth + (width - leftKeyWidth) * 0.22;
+      const laneHeight = (height - 55) / TOTAL_LANES;
+
+      triggeredNotes.forEach(n => {
+        activeFlashes[n.lane] = 1.0;
+        const noteY = height - 55 - (n.lane + 0.5) * laneHeight;
+        spawnParticles(playheadX, noteY, n.color);
+      });
+    }
+
+    engine.onTriggerVisual = (bar, step, notes) => {
+      updateHud(bar, step, notes);
+    };
+
+    function startPlayback() {
+      engine.start();
+      playPauseBtn.classList.add('active');
+      playPauseBtn.textContent = '⏸ ストップ';
+    }
+
+    function pausePlayback() {
+      engine.stop();
+      playPauseBtn.classList.remove('active');
+      playPauseBtn.textContent = '▶ スタート';
+    }
+
+    bigStartBtn.addEventListener('click', () => {
+      startOverlay.classList.add('hidden');
+      startPlayback();
+    });
+
+    playPauseBtn.addEventListener('click', () => {
+      if (engine.isPlaying) {
+        pausePlayback();
+      } else {
+        startPlayback();
+      }
+    });
+
+    nextChapterBtn.addEventListener('click', () => {
+      const curIdx = Math.min(TOTAL_CHAPTERS - 1, Math.floor(engine.currentBar / BARS_PER_CHAPTER));
+      const nextCh = CHAPTERS[(curIdx + 1) % TOTAL_CHAPTERS];
+      engine.jumpToBar(nextCh.start);
+      if (!engine.isPlaying) startPlayback();
+      updateHud(nextCh.start, 0, []);
+    });
+
+    randomChapterBtn.addEventListener('click', () => {
+      const randIdx = Math.floor(Math.random() * TOTAL_CHAPTERS);
+      const randCh = CHAPTERS[randIdx];
+      engine.jumpToBar(randCh.start);
+      if (!engine.isPlaying) startPlayback();
+      updateHud(randCh.start, 0, []);
+    });
+
+    // 初期化
+    buildTimeline();
+    buildInstrumentHud();
+    resizeCanvas();
+    updateHud(0, 0, []);
+    renderVisualizerLoop();
+  </script>
+</body>
+</html>
+
+
